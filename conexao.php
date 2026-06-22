@@ -6,7 +6,7 @@
 
     try {
         $cn = new PDO("mysql:host=$servidor;dbname=$banco;charset=utf8",$usuario,$senha);
-        echo "Conexão realizada com sucesso!";
+        //echo "Conexão realizada com sucesso!";
     }
     catch(PDOExcpetion $erro)
     {

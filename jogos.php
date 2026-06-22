@@ -1,3 +1,38 @@
+<?php
+    include ("conexao.php"); // Carregando o arquivo conexao.php
+    $jogos = []; // Criando um vetor vazio
+
+    if($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST["data_jogo"])) {
+        $dataSelecionada = $_POST["data_jogo"]
+
+        $sql = "
+    select 
+        tbl_jogos.id_jogo,
+        tbl_jogos.data_jogo,
+        tbl_jogos.hora_jogo,
+        tbl_jogos.gols_time1,
+        tbl_jogos.gols_time2,
+        time1.nome_pais as nometime1,
+        time2.nome_pais as nometime2,
+        time1.img_bandeira as bandeira1,
+        time2.img_bandeira as bandeira2,
+        tbl_estadios.nome_estadio as nome_estadio
+        
+    from tbl_jogos 
+    inner join tbl_selecoes as time1
+        on tbl_jogos.id_Time1 = time1.id_pais
+        
+    inner join tbl_selecoes as time2
+        on tbl_jogos.id_Time2 = time2.id_pais
+        
+    inner join tbl_estadios 
+        on tbl_jogos.id_Estadio = tbl_estadios.id_Estadio
+
+    where tbl_jogos.data_Jogo = '2026-06-11'
+    order by tbl_jogos.hora_Jogo asc;";
+    }
+?>
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
