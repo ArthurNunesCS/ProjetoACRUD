@@ -1,80 +1,65 @@
-create database if not exists db_Mundial2026
+create database if not exists db_copa2026
 	character set utf8mb4
     collate utf8mb4_general_ci;
-use db_Mundial2026;
-
-create table if not exists tbl_PaisesSede(
-	id_PaisSede int auto_increment primary key,
-    nome_Pais varchar(25) not null
+use db_copa2026;
+CREATE TABLE tbl_PaisesSede (
+    id_PaisSede INT AUTO_INCREMENT PRIMARY KEY,
+    nome_Pais VARCHAR(50) NOT NULL
 );
 
-create table if not exists tbl_Cidades(
-	id_Cidade int auto_increment primary key,
-    nome_Cidade varchar(100) not null,
-    id_PaisSede int not null,
-    constraint fk_PaisesSede_Cidades
-		foreign key (id_PaisSede)
-        references tbl_PaisesSede(id_PaisSede)
+CREATE TABLE tbl_Cidades (
+    id_Cidade INT AUTO_INCREMENT PRIMARY KEY,
+    nome_Cidade VARCHAR(100) NOT NULL,
+    id_PaisSede INT NOT NULL,
+    CONSTRAINT fk_Cidade_PaisSede FOREIGN KEY (id_PaisSede) REFERENCES tbl_PaisesSede(id_PaisSede)
 );
 
-create table if not exists tbl_Fases(
-	id_Fase int auto_increment primary key,
-    descricao varchar(15) not null
+CREATE TABLE tbl_Estadios (
+    id_Estadio INT AUTO_INCREMENT PRIMARY KEY,
+    nome_estadio VARCHAR(100) NOT NULL,
+    id_Cidade INT NOT NULL,
+    CONSTRAINT fk_Estadio_Cidade FOREIGN KEY (id_Cidade) REFERENCES tbl_Cidades(id_Cidade)
 );
 
-create table if not exists tbl_Grupos(
-	id_Grupo int auto_increment primary key,
-    nome_Grupo char(1) not null
+CREATE TABLE tbl_Continente (
+    id_Continente INT AUTO_INCREMENT PRIMARY KEY,
+    nome_Continente VARCHAR(50) NOT NULL
 );
 
-create table if not exists tbl_Continente(
-	id_Continente int auto_increment primary key,
-    nome_Continente varchar(10) not null
+CREATE TABLE tbl_Grupos (
+    id_grupo INT AUTO_INCREMENT PRIMARY KEY,
+    nome_grupo CHAR(1) NOT NULL
 );
 
-create table if not exists tbl_Selecoes(
-	id_Selecao int auto_increment primary key,
-    nome_Selecao varchar(30) not null,
-    sigla char(3) not null,
-    img_Bandeira varchar(30) not null,
-    id_Continente int not null,
-    id_Grupo int not null,
-	constraint fk_Continente_Selecoes
-		foreign key (id_Continente)
-        references tbl_Continente(id_Continente),
-	constraint fk_Grupo_Selecoes
-		foreign key (id_Grupo)
-        references tbl_Grupos(id_Grupo)
+CREATE TABLE tbl_Selecoes (
+    id_pais INT AUTO_INCREMENT PRIMARY KEY,
+    nome_pais VARCHAR(100) NOT NULL,
+    img_bandeira VARCHAR(255),
+    id_Continente INT NOT NULL,
+    id_grupo INT NOT NULL,
+    CONSTRAINT fk_Selecao_Continente FOREIGN KEY (id_Continente) REFERENCES tbl_Continente(id_Continente),
+    CONSTRAINT fk_Selecao_Grupo FOREIGN KEY (id_grupo) REFERENCES tbl_Grupos(id_grupo)
 );
 
-create table if not exists tbl_Estadios(
-	id_Estadio int auto_increment primary key,
-    nome_Estadio varchar(32) not null,
-    id_Cidade int not null,
-    constraint fk_Cidade_Estadios
-		foreign key (id_Cidade)
-        references tbl_Cidades(id_Cidade)
+CREATE TABLE tbl_Fases (
+    id_fase INT AUTO_INCREMENT PRIMARY KEY,
+    descricao VARCHAR(50) NOT NULL
 );
 
-create table if not exists tbl_Jogos(
-	id_Jogo int auto_increment primary key,
-    id_Fase int not null,
-    id_Estadio int not null,
-    data_hora datetime not null,
-    id_Time1 int not null,
-    id_Time2 int not null,
-    gols_Time1 tinyint default 0 not null,
-    gols_Time2 tinyint default 0 not null,
-    constraint fk_Fase_Jogos
-		foreign key (id_Fase)
-        references tbl_Fases(id_Fase),
-	constraint fk_Estadio_Jogos
-		foreign key (id_Estadio)
-        references tbl_Estadios(id_Estadio),
-	constraint fk_Selecoes_Jogos1
-		foreign key (id_Time1)
-        references tbl_Selecoes(id_Selecao),
-	constraint fk_Selecoes_Jogos2
-		foreign key (id_Time2)
-        references tbl_Selecoes(id_Selecao)
+
+CREATE TABLE tbl_Jogos (
+    id_jogo INT AUTO_INCREMENT PRIMARY KEY,
+    id_fase INT NOT NULL,
+    id_Estadio INT NOT NULL,
+    data_Jogo DATE NOT NULL,
+    hora_Jogo TIME NOT NULL,
+    id_Time1 INT NOT NULL,
+    id_Time2 INT NOT NULL,
+    gols_Time1 INT DEFAULT 0,
+    gols_Time2 INT DEFAULT 0,
+    Status_Jogo ENUM('Agendado','Jogando','Encerrado') DEFAULT 'Agendado',
+    CONSTRAINT fk_Jogo_Fase FOREIGN KEY (id_fase) REFERENCES tbl_Fases(id_fase),
+    CONSTRAINT fk_Jogo_Estadio FOREIGN KEY (id_Estadio) REFERENCES tbl_Estadios(id_Estadio),
+    CONSTRAINT fk_Jogo_Time1 FOREIGN KEY (id_Time1) REFERENCES tbl_Selecoes(id_pais),
+    CONSTRAINT fk_Jogo_Time2 FOREIGN KEY (id_Time2) REFERENCES tbl_Selecoes(id_pais)
 );
